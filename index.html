@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ประเมินสุขภาพจิต</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap');
+    *{box-sizing:border-box;margin:0;padding:0}
+
+    body{
+      font-family:'Sarabun',sans-serif;
+      min-height:100vh;
+      background:#f4f4f0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      transition:background 1s ease;
+    }
+
+    .card{
+      background:#fff;
+      border-radius:20px;
+      padding:36px 40px;
+      max-width:540px;
+      width:100%;
+      box-shadow:0 2px 24px rgba(0,0,0,.07);
+    }
+
+    /* ── PROGRESS ── */
+    .progress-wrap{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+    .progress-bar{flex:1;height:3px;background:#e8e8e8;border-radius:99px;overflow:hidden}
+    .progress-fill{height:100%;background:#222;border-radius:99px;transition:width .4s ease}
+    .progress-label{font-size:12px;color:#aaa;white-space:nowrap;letter-spacing:.3px}
+
+    /* ── TIME PERIOD BANNER ── */
+    .time-banner{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      background:#f7f7f5;
+      border:1px solid #e8e8e4;
+      border-radius:10px;
+      padding:10px 14px;
+      margin-bottom:20px;
+      font-size:13px;
+      color:#555;
+      font-weight:500;
+    }
+    .time-banner .time-icon{font-size:16px}
+    .time-banner strong{color:#111;font-weight:700}
+
+    /* ── SCALE TAG ── */
+    .scale-tag{
+      display:inline-block;
+      font-size:11px;font-weight:700;letter-spacing:.6px;
+      color:#888;text-transform:uppercase;
+      margin-bottom:10px;
+    }
+
+    /* ── QUESTION ── */
+    .q-text{
+      font-size:19px;font-weight:700;color:#111;
+      line-height:1.55;margin-bottom:24px;
+    }
+
+    /* ── LIKERT ── */
+    .likert-wrap{display:flex;flex-direction:column;gap:8px}
+    .likert-btn{
+      display:flex;align-items:center;gap:14px;
+      border:1px solid #e8e8e8;
+      border-radius:12px;
+      padding:13px 16px;
+      background:#fff;
+      cursor:pointer;
+      font-family:'Sarabun',sans-serif;
+      font-size:15px;color:#333;
+      text-align:left;
+      transition:all .15s ease;
+      width:100%;
+    }
+    .likert-btn:hover{border-color:#bbb;background:#fafafa}
+    .likert-btn.selected{
+      border-color:#111;
+      background:#111;
+      color:#fff;
+    }
+    .likert-score{
+      min-width:28px;height:28px;
+      border-radius:99px;
+      border:1.5px solid #ddd;
+      display:flex;align-items:center;justify-content:center;
+      font-size:13px;font-weight:700;
+      color:#999;flex-shrink:0;
+      transition:all .15s;
+    }
+    .likert-btn.selected .likert-score{
+      background:#fff;color:#111;border-color:#fff;
+    }
+    .likert-btn:hover:not(.selected) .likert-score{border-color:#999;color:#555}
+
+    /* ── NAV ── */
+    .nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:28px}
+    .btn-back{
+      background:none;border:none;cursor:pointer;
+      font-family:'Sarabun',sans-serif;font-size:14px;
+      color:#aaa;padding:8px 0;
+      transition:color .15s;
+    }
+    .btn-back:hover{color:#555}
+    .btn-back:invisible{visibility:hidden}
+
+    /* ── INTRO ── */
+    #intro-section{text-align:left}
+    .intro-eyebrow{font-size:12px;font-weight:700;letter-spacing:.8px;color:#aaa;text-transform:uppercase;margin-bottom:16px}
+    .intro-title{font-size:26px;font-weight:800;color:#111;line-height:1.3;margin-bottom:12px}
+    .intro-desc{font-size:15px;color:#666;line-height:1.75;margin-bottom:24px}
+    .scale-list{display:flex;flex-direction:column;gap:0;margin-bottom:24px;border:1px solid #e8e8e8;border-radius:12px;overflow:hidden}
+    .scale-item{
+      display:flex;align-items:flex-start;gap:12px;
+      padding:14px 16px;border-bottom:1px solid #e8e8e8;
+      font-size:14px;
+    }
+    .scale-item:last-child{border-bottom:none}
+    .scale-item-tag{
+      font-size:11px;font-weight:700;letter-spacing:.4px;
+      color:#888;min-width:46px;padding-top:2px;
+    }
+    .scale-item-body{}
+    .scale-item-name{font-weight:700;color:#111;font-size:14px}
+    .scale-item-desc{color:#888;font-size:13px;margin-top:2px}
+    .disclaimer-box{
+      background:#fafafa;border:1px solid #e8e8e8;border-radius:10px;
+      padding:12px 14px;font-size:12.5px;color:#888;
+      line-height:1.6;margin-bottom:24px;
+      display:flex;gap:8px;align-items:flex-start;
+    }
+    .btn-start{
+      width:100%;padding:14px;border-radius:12px;border:none;
+      background:#111;color:#fff;
+      font-family:'Sarabun',sans-serif;font-size:16px;font-weight:700;
+      cursor:pointer;transition:opacity .15s;
+    }
+    .btn-start:hover{opacity:.85}
+
+    /* ── RESULT ── */
+    #result-section{display:none}
+    .result-top{margin-bottom:28px}
+    .result-eyebrow{font-size:12px;font-weight:700;letter-spacing:.8px;color:#aaa;text-transform:uppercase;margin-bottom:10px}
+    .result-title{font-size:24px;font-weight:800;color:#111;line-height:1.3;margin-bottom:8px}
+    .severity-pill{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:5px 12px;border-radius:99px;
+      font-size:13px;font-weight:600;margin-bottom:14px;
+      border:1px solid;
+    }
+    .pill-dot{width:7px;height:7px;border-radius:50%}
+    .sev-minimal .pill-dot{background:#16a34a}.sev-minimal{color:#15803d;border-color:#bbf7d0;background:#f0fdf4}
+    .sev-mild    .pill-dot{background:#d97706}.sev-mild   {color:#b45309;border-color:#fde68a;background:#fffbeb}
+    .sev-moderate .pill-dot{background:#ea580c}.sev-moderate{color:#c2410c;border-color:#fed7aa;background:#fff7ed}
+    .sev-severe  .pill-dot{background:#dc2626}.sev-severe {color:#b91c1c;border-color:#fecaca;background:#fef2f2}
+
+    .result-desc{font-size:14px;color:#666;line-height:1.7}
+
+    /* score table */
+    .score-table{width:100%;border-collapse:collapse;margin:24px 0;font-size:14px}
+    .score-table thead tr{border-bottom:2px solid #f0f0f0}
+    .score-table th{text-align:left;padding:8px 6px;font-size:11px;font-weight:700;letter-spacing:.5px;color:#aaa;text-transform:uppercase}
+    .score-table tbody tr{border-bottom:1px solid #f7f7f7}
+    .score-table tbody tr:last-child{border-bottom:none}
+    .score-table td{padding:12px 6px;vertical-align:middle}
+    .track-wrap{display:flex;align-items:center;gap:8px}
+    .track{flex:1;height:5px;background:#f0f0f0;border-radius:99px;overflow:hidden}
+    .track-fill{height:100%;border-radius:99px;transition:width 1s ease}
+    .track-score{font-size:12px;color:#aaa;min-width:38px;text-align:right}
+
+    /* section panels */
+    .section-panel{border:1px solid #e8e8e8;border-radius:14px;padding:18px 20px;margin-bottom:12px}
+    .panel-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;gap:8px}
+    .panel-tag{font-size:11px;font-weight:700;letter-spacing:.5px;color:#aaa;text-transform:uppercase;padding-top:2px}
+    .panel-level{font-size:13px;font-weight:600;color:#555;text-align:right}
+    .panel-body{font-size:14px;color:#555;line-height:1.7}
+    .panel-tips{margin-top:10px;padding-top:10px;border-top:1px solid #f0f0f0}
+    .panel-tips ul{margin-left:16px}
+    .panel-tips li{font-size:13.5px;color:#666;margin-bottom:4px;line-height:1.6}
+
+    /* crisis */
+    .crisis-box{
+      background:#fef2f2;border:1px solid #fecaca;border-radius:14px;
+      padding:18px 20px;margin-bottom:12px;
+    }
+    .crisis-box h3{font-size:14px;font-weight:700;color:#dc2626;margin-bottom:8px}
+    .crisis-box p{font-size:14px;color:#7f1d1d;line-height:1.7}
+
+    /* ref */
+    .ref-box{
+      border-top:1px solid #e8e8e8;padding-top:18px;margin-top:4px;
+      font-size:12px;color:#aaa;line-height:1.8;
+    }
+    .ref-box strong{color:#888}
+    .hotline-box{
+      display:flex;align-items:center;gap:10px;
+      background:#fafafa;border:1px solid #e8e8e8;border-radius:10px;
+      padding:12px 14px;font-size:13px;color:#555;
+      margin-bottom:14px;
+    }
+
+    .btn-restart{
+      width:100%;padding:13px;border-radius:12px;border:1.5px solid #ddd;
+      background:#fff;color:#333;
+      font-family:'Sarabun',sans-serif;font-size:15px;font-weight:600;
+      cursor:pointer;transition:all .15s;margin-top:20px;
+    }
+    .btn-restart:hover{background:#fafafa;border-color:#bbb}
+
+    .sep{height:1px;background:#f0f0f0;margin:22px 0}
+
+    .fade-in{animation:fi .3s ease}
+    @keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .selected-flash{animation:flash .25s ease}
+    @keyframes flash{0%{transform:scale(1)}50%{transform:scale(.98)}100%{transform:scale(1)}}
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <!-- INTRO -->
+  <div id="intro-section" class="fade-in">
+    <div class="intro-eyebrow">Mental Health Check</div>
+    <div class="intro-title">ประเมินสุขภาพจิต<br>ของคุณวันนี้</div>
+    <div class="intro-desc">
+      แบบประเมินนี้ใช้เครื่องมือมาตรฐานทางการแพทย์ที่ผ่านการรับรองระดับสากล
+      เพื่อช่วยให้คุณเข้าใจสุขภาพจิตของตัวเองในแต่ละด้านอย่างครอบคลุม
+    </div>
+    <div class="scale-list">
+      <div class="scale-item">
+        <div class="scale-item-tag">WHO-5</div>
+        <div class="scale-item-body">
+          <div class="scale-item-name">ดัชนีความเป็นอยู่ที่ดี</div>
+          <div class="scale-item-desc">วัดความรู้สึกเชิงบวกใน 2 สัปดาห์ที่ผ่านมา · 5 ข้อ</div>
+        </div>
+      </div>
+      <div class="scale-item">
+        <div class="scale-item-tag">PHQ-9</div>
+        <div class="scale-item-body">
+          <div class="scale-item-name">คัดกรองภาวะซึมเศร้า</div>
+          <div class="scale-item-desc">ใช้ในคลินิกทั่วโลก ครอบคลุม DSM-5 · 9 ข้อ</div>
+        </div>
+      </div>
+      <div class="scale-item">
+        <div class="scale-item-tag">GAD-7</div>
+        <div class="scale-item-body">
+          <div class="scale-item-name">คัดกรองความวิตกกังวล</div>
+          <div class="scale-item-desc">วัดระดับ Generalized Anxiety Disorder · 7 ข้อ</div>
+        </div>
+      </div>
+      <div class="scale-item">
+        <div class="scale-item-tag">PSS-4</div>
+        <div class="scale-item-body">
+          <div class="scale-item-name">ดัชนีความเครียดสะสม</div>
+          <div class="scale-item-desc">Perceived Stress Scale ใน 1 เดือนที่ผ่านมา · 4 ข้อ</div>
+        </div>
+      </div>
+    </div>
+    <div class="disclaimer-box">
+      <span>⚠️</span>
+      <span>ใช้เพื่อ<strong>คัดกรองเบื้องต้น</strong>เท่านั้น ไม่ใช่การวินิจฉัยโรค
+      หากคะแนนอยู่ในระดับน่ากังวล ควรพบแพทย์หรือนักจิตวิทยาคลินิก</span>
+    </div>
+    <button class="btn-start" onclick="startQuiz()">เริ่มประเมิน →</button>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-section" style="display:none">
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      <span class="progress-label" id="progress-label"></span>
+    </div>
+
+    <!-- Time period banner — prominent -->
+    <div class="time-banner" id="time-banner">
+      <span class="time-icon">🗓</span>
+      <span id="time-text"></span>
+    </div>
+
+    <div class="scale-tag" id="scale-tag"></div>
+    <div class="q-text fade-in" id="question-text"></div>
+    <div class="likert-wrap" id="answer-area"></div>
+
+    <div class="nav-row">
+      <button class="btn-back" id="btn-back" onclick="goBack()">← ย้อนกลับ</button>
+      <span style="font-size:13px;color:#ccc" id="hint-text">เลือกคำตอบเพื่อไปต่อ</span>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-section">
+    <div class="result-top">
+      <div class="result-eyebrow">ผลการประเมิน</div>
+      <div class="result-title" id="result-title"></div>
+      <div id="severity-pill-wrap"></div>
+      <div class="result-desc" id="result-desc"></div>
+    </div>
+
+    <table class="score-table">
+      <thead><tr>
+        <th>ด้าน</th>
+        <th colspan="2">คะแนน</th>
+      </tr></thead>
+      <tbody id="score-rows"></tbody>
+    </table>
+
+    <div class="sep"></div>
+    <div id="crisis-area"></div>
+    <div id="panel-area"></div>
+
+    <div class="ref-box" id="ref-box"></div>
+    <div class="hotline-box" style="margin-top:16px">
+      <span>📞</span>
+      <span>สายด่วนสุขภาพจิต <strong>1323</strong> · บริการ 24 ชม. ไม่มีค่าใช้จ่าย</span>
+    </div>
+    <button class="btn-restart" onclick="restart()">ประเมินใหม่อีกครั้ง</button>
+  </div>
+
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   Data
+══════════════════════════════════════════ */
+const sections = [
+  {
+    id:"who5", tag:"WHO-5",
+    label:"ดัชนีความเป็นอยู่ที่ดี",
+    timePeriod:"2 สัปดาห์ที่ผ่านมา",
+    timeNote:"ตอบตามสิ่งที่รู้สึก<strong>ใน 2 สัปดาห์ที่ผ่านมา</strong>",
+    likertLabels:["ไม่เลย (0)","บางครั้ง (1)","น้อยกว่าครึ่งเวลา (2)","มากกว่าครึ่งเวลา (3)","เกือบทุกวัน (4)","ตลอดเวลา (5)"],
+    questions:[
+      "ฉันรู้สึกสดชื่น กระปรี้กระเปร่า",
+      "ฉันรู้สึกสงบและผ่อนคลาย",
+      "ฉันรู้สึกกระตือรือร้น มีพลังงาน",
+      "ฉันตื่นขึ้นมาแล้วรู้สึกสดชื่น",
+      "ชีวิตประจำวันของฉันเต็มไปด้วยสิ่งที่น่าสนใจ",
+    ]
+  },
+  {
+    id:"phq", tag:"PHQ-9",
+    label:"คัดกรองภาวะซึมเศร้า",
+    timePeriod:"2 สัปดาห์ที่ผ่านมา",
+    timeNote:"คุณพบปัญหาต่อไปนี้บ่อยแค่ไหน<strong>ใน 2 สัปดาห์ที่ผ่านมา?</strong>",
+    likertLabels:["ไม่เลย (0)","บางวัน 1–2 วัน (1)","บ่อยกว่าครึ่ง 7–8 วัน (2)","เกือบทุกวัน (3)"],
+    questions:[
+      "รู้สึกหดหู่ เศร้า หรือสิ้นหวัง",
+      "สูญเสียความสนใจหรือความสุขในสิ่งที่เคยชอบทำ",
+      "นอนไม่หลับ หลับมากเกินไป หรือหลับๆ ตื่นๆ",
+      "รู้สึกอ่อนเพลียหรือไม่มีแรง",
+      "เบื่ออาหาร หรือกินมากผิดปกติ",
+      "รู้สึกแย่กับตัวเอง หรือรู้สึกว่าตัวเองล้มเหลว",
+      "มีปัญหาในการจดจ่อ เช่น อ่านหนังสือหรือดูทีวีไม่รู้เรื่อง",
+      "เคลื่อนไหวหรือพูดช้าลงจนคนอื่นสังเกตเห็น หรือกระสับกระส่าย",
+      "มีความคิดอยากทำร้ายตัวเองหรือคิดว่าตายไปดีกว่า",
+    ]
+  },
+  {
+    id:"gad", tag:"GAD-7",
+    label:"คัดกรองความวิตกกังวล",
+    timePeriod:"2 สัปดาห์ที่ผ่านมา",
+    timeNote:"คุณรู้สึกหรือพบปัญหาต่อไปนี้บ่อยแค่ไหน<strong>ใน 2 สัปดาห์ที่ผ่านมา?</strong>",
+    likertLabels:["ไม่เลย (0)","บางวัน 1–2 วัน (1)","บ่อยกว่าครึ่ง 7–8 วัน (2)","เกือบทุกวัน (3)"],
+    questions:[
+      "รู้สึกประหม่า วิตกกังวล หรือหนักใจ",
+      "ไม่สามารถหยุดหรือควบคุมความกังวลได้",
+      "กังวลมากเกินไปในหลายเรื่องพร้อมกัน",
+      "มีปัญหาในการผ่อนคลาย",
+      "กระสับกระส่ายจนอยู่นิ่งๆ ไม่ได้",
+      "หงุดหงิดง่ายหรือฉุนเฉียวกว่าปกติ",
+      "รู้สึกกลัวว่าจะเกิดสิ่งร้ายขึ้น",
+    ]
+  },
+  {
+    id:"pss", tag:"PSS-4",
+    label:"ดัชนีความเครียดสะสม",
+    timePeriod:"1 เดือนที่ผ่านมา",
+    timeNote:"คุณรู้สึกแบบนี้บ่อยแค่ไหน<strong>ใน 1 เดือนที่ผ่านมา?</strong>",
+    likertLabels:["ไม่เลย (0)","เกือบไม่เลย (1)","บางครั้ง (2)","ค่อนข้างบ่อย (3)","บ่อยมาก (4)"],
+    questions:[
+      "รู้สึกหนักใจกับสิ่งที่เกิดขึ้นโดยไม่คาดคิด",
+      "รู้สึกว่าตัวเองไม่สามารถควบคุมสิ่งสำคัญในชีวิตได้",
+      "รู้สึกตึงเครียดหรือแบกรับความกดดัน",
+      "รู้สึกว่าความยากลำบากต่างๆ สะสมจนเกินจะรับมือ",
+    ]
+  },
+];
+
+let questions = [];
+sections.forEach(sec => {
+  sec.questions.forEach((q, i) => {
+    questions.push({ ...sec, text: q, qInSec: i });
+  });
+});
+
+let answers = Array(questions.length).fill(null);
+let current = 0;
+
+/* ══════════════════════════════════════════
+   Render quiz
+══════════════════════════════════════════ */
+function render() {
+  const q = questions[current];
+  const total = questions.length;
+
+  document.getElementById("progress-fill").style.width = `${(current / total) * 100}%`;
+  document.getElementById("progress-label").textContent = `${current + 1} / ${total}`;
+
+  // Time period banner
+  document.getElementById("time-text").innerHTML =
+    `ช่วงเวลาอ้างอิง: <strong>${q.timePeriod}</strong> — ${q.timeNote}`;
+
+  document.getElementById("scale-tag").textContent = `${q.tag} · ${q.label}`;
+
+  const qtEl = document.getElementById("question-text");
+  qtEl.textContent = `${q.qInSec + 1}. ${q.text}`;
+  qtEl.classList.remove("fade-in"); void qtEl.offsetWidth; qtEl.classList.add("fade-in");
+
+  const area = document.getElementById("answer-area");
+  area.innerHTML = "";
+  q.likertLabels.forEach((label, i) => {
+    const btn = document.createElement("button");
+    btn.className = "likert-btn" + (answers[current] === i ? " selected" : "");
+    btn.innerHTML = `<span class="likert-score">${i}</span><span>${label}</span>`;
+    btn.onclick = () => selectAndAdvance(i);
+    area.appendChild(btn);
+  });
+
+  document.getElementById("btn-back").style.visibility = current === 0 ? "hidden" : "visible";
+  document.getElementById("hint-text").style.display = answers[current] === null ? "inline" : "none";
+}
+
+function selectAndAdvance(i) {
+  answers[current] = i;
+  // flash selected
+  const btns = document.querySelectorAll(".likert-btn");
+  btns.forEach((b, idx) => b.classList.toggle("selected", idx === i));
+  btns[i].classList.add("selected-flash");
+  document.getElementById("hint-text").style.display = "none";
+
+  // auto-advance after short delay
+  setTimeout(() => {
+    if (current < questions.length - 1) { current++; render(); }
+    else showResult();
+  }, 320);
+}
+
+function goBack() {
+  if (current > 0) { current--; render(); }
+}
+
+/* ══════════════════════════════════════════
+   Interpret
+══════════════════════════════════════════ */
+function interpretWHO5(raw) {
+  const s = raw * 4;
+  if (s >= 68) return { level:"ดีมาก", sev:"minimal", score:`${s}/100` };
+  if (s >= 52) return { level:"ดี",    sev:"minimal", score:`${s}/100` };
+  if (s >= 36) return { level:"พอใช้ได้", sev:"mild", score:`${s}/100` };
+  return { level:"ต่ำกว่าเกณฑ์", sev:"moderate", score:`${s}/100` };
+}
+function interpretPHQ9(s) {
+  if (s <= 4)  return { level:"ปกติ",                  sev:"minimal" };
+  if (s <= 9)  return { level:"ซึมเศร้าเล็กน้อย",      sev:"mild" };
+  if (s <= 14) return { level:"ซึมเศร้าปานกลาง",        sev:"moderate" };
+  if (s <= 19) return { level:"ซึมเศร้าปานกลาง-รุนแรง", sev:"moderate" };
+  return { level:"ซึมเศร้ารุนแรง", sev:"severe" };
+}
+function interpretGAD7(s) {
+  if (s <= 4)  return { level:"ปกติ",                     sev:"minimal" };
+  if (s <= 9)  return { level:"วิตกกังวลเล็กน้อย",         sev:"mild" };
+  if (s <= 14) return { level:"วิตกกังวลปานกลาง",           sev:"moderate" };
+  return { level:"วิตกกังวลรุนแรง", sev:"severe" };
+}
+function interpretPSS4(s) {
+  if (s <= 5)  return { level:"ความเครียดต่ำ",      sev:"minimal" };
+  if (s <= 10) return { level:"ความเครียดปานกลาง",  sev:"mild" };
+  return { level:"ความเครียดสูง", sev:"moderate" };
+}
+
+const sevOrder = { minimal:0, mild:1, moderate:2, severe:3 };
+
+/* ══════════════════════════════════════════
+   Show result
+══════════════════════════════════════════ */
+function showResult() {
+  document.getElementById("quiz-section").style.display = "none";
+
+  const sums = { who5:0, phq:0, gad:0, pss:0 };
+  questions.forEach((q, i) => { sums[q.id] += (answers[i] || 0); });
+
+  const who5 = interpretWHO5(sums.who5);
+  const phq  = interpretPHQ9(sums.phq);
+  const gad  = interpretGAD7(sums.gad);
+  const pss  = interpretPSS4(sums.pss);
+
+  const worst = [phq, gad, pss].reduce((a, b) => sevOrder[a.sev] >= sevOrder[b.sev] ? a : b);
+  const overallSev = worst.sev;
+
+  const titleMap = {
+    minimal:"สุขภาพจิตอยู่ในเกณฑ์ดี",
+    mild:"มีบางด้านที่ควรดูแลเพิ่มขึ้น",
+    moderate:"ควรปรึกษาผู้เชี่ยวชาญด้านสุขภาพจิต",
+    severe:"แนะนำให้พบแพทย์หรือนักจิตวิทยาโดยเร็ว"
+  };
+  const descMap = {
+    minimal:"ผลคะแนนของคุณอยู่ในเกณฑ์ปกติในทุกด้าน การดูแลสุขภาพจิตเชิงป้องกันต่อเนื่องจะช่วยรักษาระดับนี้ไว้ได้",
+    mild:"มีบางด้านที่สัญญาณเริ่มปรากฏ ยังไม่ถึงขั้นวิกฤต แต่ควรเริ่มดูแลตัวเองอย่างจริงจัง",
+    moderate:"คะแนนในบางด้านอยู่ในระดับที่ต้องการความช่วยเหลือจากผู้เชี่ยวชาญ อย่าปล่อยทิ้งไว้นานเกินไป",
+    severe:"คะแนนบ่งชี้ว่าคุณกำลังเผชิญกับความยากลำบากอย่างมาก กรุณาติดต่อผู้เชี่ยวชาญด้านสุขภาพจิตโดยเร็ว"
+  };
+
+  // background: very subtle
+  const bgMap = {
+    minimal:"#f4f4f0",
+    mild:"#fdf8ef",
+    moderate:"#fdf4f0",
+    severe:"#fdf0f0",
+  };
+  document.body.style.background = bgMap[overallSev];
+
+  document.getElementById("result-title").textContent = titleMap[overallSev];
+  document.getElementById("result-desc").textContent = descMap[overallSev];
+
+  // severity pill
+  document.getElementById("severity-pill-wrap").innerHTML =
+    `<div class="severity-pill sev-${overallSev}" style="margin-bottom:12px">
+      <span class="pill-dot"></span>${worst.level}
+    </div>`;
+
+  // score table rows
+  const rows = [
+    { name:"WHO-5 · ความเป็นอยู่ที่ดี", score:sums.who5*4, max:100, label:`${sums.who5*4}/100`, color:"#555", res:who5 },
+    { name:"PHQ-9 · ภาวะซึมเศร้า",       score:sums.phq,   max:27,  label:`${sums.phq}/27`,    color:"#555", res:phq },
+    { name:"GAD-7 · ความวิตกกังวล",       score:sums.gad,   max:21,  label:`${sums.gad}/21`,    color:"#555", res:gad },
+    { name:"PSS-4 · ความเครียด",           score:sums.pss,   max:16,  label:`${sums.pss}/16`,    color:"#555", res:pss },
+  ];
+  const dotColors = { minimal:"#16a34a", mild:"#d97706", moderate:"#ea580c", severe:"#dc2626" };
+  document.getElementById("score-rows").innerHTML = rows.map(r => {
+    const pct = Math.round(r.score / r.max * 100);
+    return `<tr>
+      <td style="font-size:13px;color:#444;padding-right:8px">${r.name}</td>
+      <td style="width:45%">
+        <div class="track-wrap">
+          <div class="track"><div class="track-fill" style="width:0%;background:${dotColors[r.res.sev]}" data-pct="${pct}"></div></div>
+          <div class="track-score">${r.label}</div>
+        </div>
+      </td>
+    </tr>`;
+  }).join("");
+
+  // crisis
+  const crisisIdx = questions.findIndex(q => q.id === "phq" && q.qInSec === 8);
+  let crisisHTML = "";
+  if (crisisIdx >= 0 && answers[crisisIdx] > 0) {
+    crisisHTML = `<div class="crisis-box">
+      <h3>🚨 ความปลอดภัยของคุณสำคัญที่สุด</h3>
+      <p>คุณระบุว่ามีความคิดเกี่ยวกับการทำร้ายตัวเองหรือความตาย<br>
+      กรุณาโทรหา <strong>สายด่วนสุขภาพจิต 1323</strong> ได้ทันที ตลอด 24 ชั่วโมง
+      หรือไปห้องฉุกเฉินโรงพยาบาลใกล้บ้าน</p>
+    </div>`;
+  }
+  document.getElementById("crisis-area").innerHTML = crisisHTML;
+
+  // section panels
+  const panelData = [
+    {
+      tag:"WHO-5", name:"ความเป็นอยู่ที่ดีโดยรวม", level:who5.level, sev:who5.sev,
+      score:`${sums.who5*4}/100`,
+      body:`WHO-5 วัด Subjective Well-Being ใน 5 มิติ คะแนนต่ำกว่า 52/100 บ่งชี้ว่าควรได้รับการประเมินเพิ่มเติม`,
+      tips:{
+        minimal:["รักษาพฤติกรรมดีๆ ที่มีอยู่ เช่น นอนหลับพักผ่อนให้เพียงพอ","ออกกำลังกายสม่ำเสมออย่างน้อย 150 นาทีต่อสัปดาห์"],
+        mild:["ลองบันทึก Gratitude Journal ทุกคืน 3 เรื่องที่รู้สึกขอบคุณ","เพิ่มกิจกรรมที่ทำแล้วรู้สึกมีพลัง"],
+        moderate:["ปรึกษาแพทย์เพื่อประเมิน PHQ-9 อย่างละเอียด","ลองเริ่มกิจกรรมกลุ่มหรือพูดคุยกับคนที่ไว้ใจ"],
+        severe:["ควรพบแพทย์หรือนักจิตวิทยาเพื่อรับการประเมิน","อย่าอยู่คนเดียวในช่วงนี้ ขอความช่วยเหลือจากคนรอบข้าง"]
+      }
+    },
+    {
+      tag:"PHQ-9", name:"ภาวะซึมเศร้า", level:phq.level, sev:phq.sev,
+      score:`${sums.phq}/27`,
+      body:`PHQ-9 เป็นมาตรฐานทองในการคัดกรองซึมเศร้า ใช้อ้างอิงตาม DSM-5 criteria — คะแนน 10+ แนะนำให้พบแพทย์`,
+      tips:{
+        minimal:["ออกกำลังกายต่อเนื่อง ลดความเสี่ยงซึมเศร้าได้ถึง 30%","นอนหลับ 7–9 ชั่วโมงต่อคืนสม่ำเสมอ"],
+        mild:["ลอง Behavioral Activation — ทำกิจกรรมที่ชอบแม้ไม่อยาก","คุยกับคนที่ไว้วางใจ หากไม่ดีขึ้นใน 2–4 สัปดาห์ ควรพบแพทย์"],
+        moderate:["แนะนำพบแพทย์หรือนักจิตวิทยา","CBT (Cognitive Behavioral Therapy) มีประสิทธิผลสูงในระดับนี้","แพทย์อาจพิจารณายาร่วมกับจิตบำบัด"],
+        severe:["ควรพบแพทย์โดยเร็ว ระดับนี้ต้องการการรักษาอย่างจริงจัง","อย่าหยุดยาหรือเปลี่ยนการรักษาเองโดยไม่ปรึกษาแพทย์"]
+      }
+    },
+    {
+      tag:"GAD-7", name:"ความวิตกกังวล", level:gad.level, sev:gad.sev,
+      score:`${sums.gad}/21`,
+      body:`GAD-7 คัดกรอง Generalized Anxiety Disorder — คะแนน 10+ บ่งชี้ถึงความวิตกกังวลที่ต้องการการรักษา`,
+      tips:{
+        minimal:["ฝึกหายใจ Box Breathing (4-4-4-4) เพื่อรักษาความสงบ","จำกัดการรับข่าวสารที่ก่อให้เกิดความกังวล"],
+        mild:["Worry Time Technique — กำหนดเวลา 15 นาทีต่อวันสำหรับกังวล","ลอง Progressive Muscle Relaxation ก่อนนอน"],
+        moderate:["แนะนำพบนักจิตวิทยา — CBT และ Exposure Therapy ได้ผลดีมาก","แพทย์อาจพิจารณายากลุ่ม SSRI ร่วมกับจิตบำบัด"],
+        severe:["ควรพบแพทย์โดยเร็ว ระดับนี้อาจส่งผลกระทบต่อชีวิตประจำวันอย่างมาก","หลีกเลี่ยงคาเฟอีนและแอลกอฮอล์ที่กระตุ้นความวิตกกังวล"]
+      }
+    },
+    {
+      tag:"PSS-4", name:"ความเครียดสะสม", level:pss.level, sev:pss.sev,
+      score:`${sums.pss}/16`,
+      body:`PSS-4 วัดความเครียดที่ "รับรู้" ไม่ใช่แค่ความเครียดจากเหตุการณ์ — สะท้อนว่าคุณรู้สึกถึงการควบคุมชีวิตมากแค่ไหน`,
+      tips:{
+        minimal:["รักษา work-life balance ที่มีอยู่","ทำกิจกรรม restore energy อย่างสม่ำเสมอ"],
+        mild:["ลองเทคนิค Time-blocking จัดตารางงานและพักอย่างชัดเจน","หา Coping Strategy ที่เหมาะกับตัวเอง เช่น เดิน ฟังเพลง เขียน"],
+        moderate:["พิจารณาพบนักจิตวิทยาหรือที่ปรึกษาเพื่อหาสาเหตุความเครียดเชิงลึก","ลด Cognitive Load ด้วยการโอน งาน/ความรับผิดชอบ บางส่วน"]
+      }
+    },
+  ];
+
+  document.getElementById("panel-area").innerHTML = panelData.map(p => {
+    const tips = p.tips[p.sev] || p.tips.minimal || [];
+    return `<div class="section-panel">
+      <div class="panel-header">
+        <span class="panel-tag">${p.tag} · ${p.name}</span>
+        <span class="panel-level">${p.level} · ${p.score}</span>
+      </div>
+      <div class="panel-body">${p.body}
+        ${tips.length ? `<div class="panel-tips"><ul>${tips.map(t=>`<li>${t}</li>`).join("")}</ul></div>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("ref-box").innerHTML = `
+    <strong>อ้างอิง</strong><br>
+    Kroenke K, et al. The PHQ-9. <em>J Gen Intern Med.</em> 2001;16(9):606–613 ·
+    Spitzer RL, et al. GAD-7. <em>Arch Intern Med.</em> 2006;166(10):1092–1097 ·
+    Topp CW, et al. WHO-5. <em>Psychother Psychosom.</em> 2015;84(3):167–176 ·
+    Cohen S, et al. PSS. <em>J Health Soc Behav.</em> 1983;24(4):385–396
+  `;
+
+  const rs = document.getElementById("result-section");
+  rs.style.display = "block";
+  rs.classList.remove("fade-in"); void rs.offsetWidth; rs.classList.add("fade-in");
+
+  setTimeout(() => {
+    document.querySelectorAll(".track-fill").forEach(el => {
+      el.style.width = el.dataset.pct + "%";
+    });
+  }, 200);
+}
+
+/* ══════════════════════════════════════════
+   Lifecycle
+══════════════════════════════════════════ */
+function startQuiz() {
+  document.getElementById("intro-section").style.display = "none";
+  document.getElementById("quiz-section").style.display = "block";
+  render();
+}
+
+function restart() {
+  answers = Array(questions.length).fill(null);
+  current = 0;
+  document.body.style.background = "#f4f4f0";
+  document.getElementById("result-section").style.display = "none";
+  const intro = document.getElementById("intro-section");
+  intro.style.display = "block";
+  intro.classList.remove("fade-in"); void intro.offsetWidth; intro.classList.add("fade-in");
+}
+</script>
+</body>
+</html>
